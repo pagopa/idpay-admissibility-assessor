@@ -10,10 +10,15 @@ public class TipoResidenzaDTO2ResidenceMapper {
     public Residence apply(TipoResidenzaDTO residenzaDTO) {
         Residence out = new Residence();
 
-        out.setPostalCode(residenzaDTO.getIndirizzo().getCap());
-        out.setProvince(residenzaDTO.getIndirizzo().getComune().getSiglaProvinciaIstat().toUpperCase());
-        out.setCity(residenzaDTO.getIndirizzo().getComune().getNomeComune().toUpperCase());
-        out.setCityCouncil(residenzaDTO.getIndirizzo().getComune().getNomeComune().toUpperCase());
+        if (residenzaDTO.getLocalitaEstera() != null) {
+            out.setNation(residenzaDTO.getLocalitaEstera().getIndirizzoEstero().getLocalita().getDescrizioneStato().toUpperCase());
+        } else {
+            out.setNation("ITALIA");
+            out.setPostalCode(residenzaDTO.getIndirizzo().getCap());
+            out.setProvince(residenzaDTO.getIndirizzo().getComune().getSiglaProvinciaIstat().toUpperCase());
+            out.setCity(residenzaDTO.getIndirizzo().getComune().getNomeComune().toUpperCase());
+            out.setCityCouncil(residenzaDTO.getIndirizzo().getComune().getNomeComune().toUpperCase());
+        }
 
         return out;
     }

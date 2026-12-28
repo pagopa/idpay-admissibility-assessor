@@ -15,7 +15,7 @@ import it.gov.pagopa.common.reactive.pdnd.utils.AgidUtils;
 import lombok.extern.slf4j.Slf4j;
 import reactor.core.publisher.Mono;
 
-import java.util.concurrent.TimeUnit;
+import java.time.Duration;
 
 
 @Slf4j
@@ -40,7 +40,7 @@ public abstract class BasePdndService<R, S> {
         this.pdndRestClient = pdndRestClient;
 
         if (pdndServiceConfig.getAuthExpirationSeconds() != 0) {
-            pdndAuthDataCache = CacheBuilder.newBuilder().expireAfterWrite(pdndServiceConfig.getAuthExpirationSeconds(), TimeUnit.SECONDS).build();
+            pdndAuthDataCache = CacheBuilder.newBuilder().expireAfterWrite(Duration.ofSeconds(pdndServiceConfig.getAuthExpirationSeconds())).build();
         } else {
             pdndAuthDataCache = null;
         }

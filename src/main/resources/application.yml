@@ -281,7 +281,7 @@ app:
         authorityLabel: "Agenzia per l'Italia Digitale"
         onboardingField: "birthDate"
         pdndClient: "c001"
-      residance:
+      residence:
         authority: "AGID"
         authorityLabel: "Agenzia per l'Italia Digitale"
         onboardingField: "residence"

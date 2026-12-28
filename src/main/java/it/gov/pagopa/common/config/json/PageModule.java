@@ -59,7 +59,7 @@ class PageDeserializer extends JsonDeserializer<Page<?>> implements ContextualDe
         if (p.isExpectedStartObjectToken()) {
             p.nextToken();
             if (p.hasTokenId(JsonTokenId.ID_FIELD_NAME)) {
-                String propName = p.getCurrentName();
+                String propName = p.currentName();
                 do {
                     p.nextToken();
                     switch (propName) {
