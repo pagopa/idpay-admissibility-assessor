@@ -4,7 +4,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.0.8</version>
+		<version>4.2.1</version>
 	</parent>
 
 	<groupId>it.gov.pagopa</groupId>
@@ -50,7 +50,8 @@
 		<dependency>
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webflux-ui</artifactId>
-			<version>3.0.2</version>
+			<!-- 3.3.x is the line built for the Spring Boot 4.2.x line -->
+			<version>3.3.1</version>
 		</dependency>
 
 		<!-- Azure -->
@@ -80,30 +81,30 @@
 
 
 		<!--JAX-WS-->
+		<!-- jakarta.activation-api, jakarta.xml.soap-api, jakarta.xml.ws-api and jakarta.xml.bind-api
+		     versions are managed by the Spring Boot parent (spring-boot-dependencies) at the same
+		     versions previously pinned here: hardcodes removed -->
 		<dependency>
 			<groupId>jakarta.activation</groupId>
 			<artifactId>jakarta.activation-api</artifactId>
-			<version>2.1.4</version>
 		</dependency>
 		<dependency>
 			<groupId>jakarta.xml.soap</groupId>
 			<artifactId>jakarta.xml.soap-api</artifactId>
-			<version>3.0.2</version>
 		</dependency>
 		<dependency>
 			<groupId>com.sun.xml.ws</groupId>
 			<artifactId>jaxws-rt</artifactId>
+			<!-- Not managed by the Spring Boot parent -->
 			<version>4.0.4</version>
 		</dependency>
 		<dependency>
 			<groupId>jakarta.xml.ws</groupId>
 			<artifactId>jakarta.xml.ws-api</artifactId>
-			<version>4.0.3</version>
 		</dependency>
 		<dependency>
 			<groupId>jakarta.xml.bind</groupId>
 			<artifactId>jakarta.xml.bind-api</artifactId>
-			<version>4.0.5</version>
 		</dependency>
 
 		<!--3rd party library-->
@@ -114,26 +115,35 @@
 		<dependency>
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-text</artifactId>
+			<!-- Not managed by the Spring Boot parent -->
 			<version>1.15.0</version>
 		</dependency>
-		<dependency>
-			<groupId>org.codehaus.janino</groupId>
-			<artifactId>janino</artifactId>
-		</dependency>
+		<!-- janino removed: it was only needed for the Janino-based <if> condition in logback-spring.xml,
+		     removed in Logback 1.6.x (Spring Boot 4.2); the config now uses the type-safe <condition>
+		     element. Spring Boot 4.2 no longer manages janino either. -->
 		<dependency>
 			<groupId>com.google.guava</groupId>
 			<artifactId>guava</artifactId>
-			<version>33.5.0-jre</version>
+			<!-- 33.7.2+ required for GHSA-xxph-c9ww-hj94 (uncontrolled memory allocation on
+			     deserialization); not managed by the Spring Boot parent -->
+			<version>33.8.0-jre</version>
 		</dependency>
 		<dependency>
 			<groupId>com.auth0</groupId>
 			<artifactId>java-jwt</artifactId>
+			<!-- Not managed by the Spring Boot parent -->
 			<version>4.5.1</version>
 		</dependency>
 		<dependency>
 			<groupId>org.apache.commons</groupId>
 			<artifactId>commons-lang3</artifactId>
-			<version>3.20.0</version>
+			<!-- Version managed by the Spring Boot parent (3.21.0, newer than the previous 3.20.0 pin) -->
+		</dependency>
+		<!-- Nullability annotations: the Spring Framework 7 replacement for the deprecated
+		     org.springframework.lang.Nullable/NonNull (version managed by the Spring Boot parent) -->
+		<dependency>
+			<groupId>org.jspecify</groupId>
+			<artifactId>jspecify</artifactId>
 		</dependency>
 
 
@@ -141,7 +151,8 @@
 		<dependency>
 			<groupId>de.flapdoodle.embed</groupId>
 			<artifactId>de.flapdoodle.embed.mongo.spring4x</artifactId>
-			<version>4.24.0</version>
+			<!-- Not managed by the Spring Boot parent; 4.33.0 is the line compatible with Spring Boot 4.2 -->
+			<version>4.33.0</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
@@ -182,6 +193,9 @@
 		<dependency>
 			<groupId>org.springframework.cloud</groupId>
 			<artifactId>spring-cloud-contract-wiremock</artifactId>
+			<!-- Not managed by the Spring Cloud 2026.0 BOM anymore (Contract left the release train);
+			     5.0.x is the standalone line, compatible with Spring Boot 4.2 -->
+			<version>5.0.3</version>
 			<scope>test</scope>
 		</dependency>
 		<dependency>
@@ -204,7 +218,7 @@
 		<dependency>
 			<groupId>org.awaitility</groupId>
 			<artifactId>awaitility</artifactId>
-			<version>4.2.0</version>
+			<!-- Version managed by the Spring Boot parent (awaitility.version=4.3.0, newer than the previous 4.2.0 pin) -->
 			<scope>test</scope>
 		</dependency>
 		<dependency>
@@ -224,31 +238,56 @@
 	</dependencies>
 	<dependencyManagement>
 		<dependencies>
+			<!-- Not managed by the Spring Boot parent: kept pinned (transitive via Drools kie-soup-xstream)
+			     1.4.21 is the latest release and clears the historical xstream CVEs -->
 			<dependency>
 				<groupId>com.thoughtworks.xstream</groupId>
 				<artifactId>xstream</artifactId>
 				<version>1.4.21</version>
 			</dependency>
+			<!-- Azure BOM (7.6.0 is the release compatible with Spring Boot 4.0-4.2 / Spring Cloud 2025.1-2026.0;
+			     also pulls the fixed azure-security-keyvault-* line, GHSA-97jf-46m3-8953) -->
 			<dependency>
 				<groupId>com.azure.spring</groupId>
 				<artifactId>spring-cloud-azure-dependencies</artifactId>
-				<version>7.1.0</version>
+				<version>7.6.0</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
+			<!-- Spring Cloud BOM (2026.0.x is the release train for Spring Boot 4.2) -->
 			<dependency>
 				<groupId>org.springframework.cloud</groupId>
 				<artifactId>spring-cloud-dependencies</artifactId>
-				<version>2025.1.1</version>
+				<version>2026.0.1</version>
 				<type>pom</type>
 				<scope>import</scope>
 			</dependency>
+			<!-- Not managed by the Spring Boot parent: kept pinned (transitive via Drools drools-mvel) -->
 			<dependency>
 				<groupId>org.mvel</groupId>
 				<artifactId>mvel2</artifactId>
 				<version>2.5.2.Final</version>
 			</dependency>
-
+			<!-- Not managed by the Spring Boot parent (they come from kafka-clients): pinned to
+			     clear the High CVE findings on the compression path (fixed in 1.1.10.9 / 1.11.4) -->
+			<dependency>
+				<groupId>org.xerial.snappy</groupId>
+				<artifactId>snappy-java</artifactId>
+				<version>1.1.10.9</version>
+			</dependency>
+			<dependency>
+				<groupId>at.yawk.lz4</groupId>
+				<artifactId>lz4-java</artifactId>
+				<version>1.11.4</version>
+			</dependency>
+			<!-- Not managed by the Spring Boot parent: pinned to clear the High/Medium CVE
+			     findings (GHSA-78wr-2p64-hpwj, GHSA-gwrp-pvrq-jmwv) on the transitive
+			     commons-io 2.5 coming from embedded-redis -->
+			<dependency>
+				<groupId>commons-io</groupId>
+				<artifactId>commons-io</artifactId>
+				<version>2.20.0</version>
+			</dependency>
 		</dependencies>
 	</dependencyManagement>
 	<build>
@@ -256,14 +295,18 @@
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>
-				<version>3.15.0</version>
+				<!-- Version managed by the Spring Boot parent (3.16.0) -->
 				<configuration>
 					<release>25</release>
+					<compilerArgs>
+						<arg>-Xlint:deprecation</arg>
+					</compilerArgs>
 					<annotationProcessorPaths>
 						<path>
 							<groupId>org.projectlombok</groupId>
 							<artifactId>lombok</artifactId>
-							<version>1.18.42</version>
+							<!-- Version managed by the Spring Boot parent (lombok.version) -->
+							<version>${lombok.version}</version>
 						</path>
 					</annotationProcessorPaths>
 				</configuration>
@@ -290,7 +333,7 @@
 			<plugin>
 				<groupId>io.github.git-commit-id</groupId>
 				<artifactId>git-commit-id-maven-plugin</artifactId>
-				<version>7.0.0</version>
+				<!-- Version managed by the Spring Boot parent (9.2.0) -->
 				<executions>
 					<execution>
 						<id>get-the-git-infos</id>
